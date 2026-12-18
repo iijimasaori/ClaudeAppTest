@@ -1,0 +1,5 @@
+# 改行コードを LF に統一する（Docker の中は Linux なので、CRLF だと動かないことがある）
+* text=auto eol=lf
+
+# PowerShell スクリプトだけは Windows の改行（CRLF）にする
+*.ps1 text eol=crlf

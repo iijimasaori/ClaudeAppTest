@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_field.html" import render_field %}
+{% block title %}ログイン | TODOアプリ{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>ログイン</h1>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ render_field(form.username, autocomplete="username") }}
+    {{ render_field(form.password, autocomplete="current-password") }}
+    {{ form.submit(class="button") }}
+  </form>
+  <p class="sub-link">はじめての方は <a href="{{ url_for('auth.register') }}">ユーザー登録</a></p>
+</section>
+{% endblock %}

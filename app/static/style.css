@@ -1,0 +1,813 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Hiragino Sans", "Meiryo", sans-serif;
+  color: #1f2933;
+  background: #f4f6f8;
+  line-height: 1.6;
+}
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background: #ffffff;
+  border-bottom: 1px solid #d9e0e6;
+}
+
+.brand {
+  font-weight: bold;
+  color: #1f2933;
+  text-decoration: none;
+}
+
+.user-menu {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.user-menu form { margin: 0; }
+
+.container {
+  max-width: 880px;
+  margin: 32px auto;
+  padding: 0 16px;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #d9e0e6;
+  border-radius: 8px;
+  padding: 24px 28px;
+}
+
+.card.narrow { max-width: 420px; margin: 0 auto; }
+
+h1 { font-size: 1.4rem; margin-top: 0; }
+
+.field { margin-bottom: 16px; }
+
+.field label {
+  display: block;
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+}
+
+.field input {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 1rem;
+  border: 1px solid #b8c4ce;
+  border-radius: 4px;
+}
+
+.field-error {
+  margin: 4px 0 0;
+  color: #b42318;
+  font-size: 0.85rem;
+}
+
+.button {
+  width: 100%;
+  padding: 10px;
+  font-size: 1rem;
+  color: #ffffff;
+  background: #2563eb;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.button:hover { background: #1d4ed8; }
+
+.link-button {
+  background: none;
+  border: none;
+  color: #2563eb;
+  cursor: pointer;
+  font-size: 0.95rem;
+  padding: 0;
+}
+
+.sub-link { text-align: center; font-size: 0.9rem; }
+
+.flash {
+  padding: 10px 14px;
+  border-radius: 4px;
+  margin: 0 auto 16px;
+  max-width: 420px;
+}
+
+.flash-success { background: #e7f6ec; color: #11633a; }
+.flash-error { background: #fdecea; color: #8a1c13; }
+
+.card + .card { margin-top: 20px; }
+
+h2 { font-size: 1.1rem; margin-top: 0; }
+
+.count { font-size: 0.85rem; font-weight: normal; color: #616e7c; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* TODO登録フォーム
+   1行目：タスク名（横いっぱい）
+   2行目：期限｜業務｜登録ボタン
+   3行目：業務の推定のヒント（高さを固定し、文字が出ても下の一覧が動かないようにする） */
+.todo-form {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  align-items: end;
+}
+
+.todo-form-title { grid-column: 1 / -1; }
+
+.todo-form-due { grid-column: 1; }
+
+.todo-form-work { grid-column: 2; }
+
+.todo-form .button.inline { grid-column: 3; }
+
+/* 幅の狭い画面では1列に並べる */
+@media (max-width: 560px) {
+  .todo-form { grid-template-columns: minmax(0, 1fr); }
+  .todo-form-due,
+  .todo-form-work,
+  .todo-form .button.inline { grid-column: 1; }
+}
+
+.todo-form input {
+  padding: 8px 10px;
+  font-size: 1rem;
+  border: 1px solid #b8c4ce;
+  border-radius: 4px;
+}
+
+.todo-form-title input { width: 100%; }
+
+.todo-form-title label,
+.todo-form-due label {
+  display: block;
+  font-size: 0.8rem;
+  color: #616e7c;
+}
+
+.button.inline { width: auto; padding: 9px 24px; }
+
+select {
+  padding: 8px 10px;
+  font-size: 1rem;
+  border: 1px solid #b8c4ce;
+  border-radius: 4px;
+  background: #ffffff;
+  max-width: 100%;
+}
+
+.field select { width: 100%; }
+
+.todo-form-work label {
+  display: block;
+  font-size: 0.8rem;
+  color: #616e7c;
+}
+
+.todo-form-work select { width: 100%; }
+
+.estimate-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  height: 1.6em; /* 文字の有無で高さが変わらないように固定 */
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #3730a3;
+}
+
+@media (max-width: 560px) {
+  .estimate-hint { height: 3.2em; white-space: normal; }
+}
+
+.todo-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ヘッダーのメニュー */
+.site-header { gap: 24px; }
+
+.main-nav { display: flex; gap: 16px; flex: 1; }
+
+.main-nav a {
+  color: #3e4c59;
+  text-decoration: none;
+  padding: 4px 2px;
+  border-bottom: 2px solid transparent;
+}
+
+.main-nav a.current { color: #2563eb; border-bottom-color: #2563eb; }
+
+/* スキルマップ */
+.skill-list { list-style: none; margin: 0 0 16px; padding: 0; }
+
+.skill-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.2fr) 2fr minmax(120px, auto);
+  gap: 12px;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.skill-row.untried { color: #9aa5b1; }
+
+.bar {
+  display: block;
+  height: 10px;
+  background: #eef1f4;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill { display: block; height: 100%; background: #2563eb; border-radius: 999px; }
+
+.skill-level { font-size: 0.85rem; color: #616e7c; }
+
+.skill-level.level-得意 { color: #11633a; font-weight: bold; }
+
+.work-level {
+  margin-left: 6px;
+  font-size: 0.7rem;
+  color: #616e7c;
+  border: 1px solid #d9e0e6;
+  border-radius: 4px;
+  padding: 0 4px;
+}
+
+.field-name { font-size: 0.95rem; margin: 12px 0 4px; color: #3e4c59; }
+
+/* 達成率（トップページ） */
+.progress-card { padding: 16px 20px; }
+
+.progress-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* --rate は達成率（0〜1）。動物の位置とバーの長さの両方に使う */
+.progress-item { min-width: 0; }
+
+.progress-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; white-space: nowrap; }
+
+.progress-label { font-size: 0.85rem; color: #616e7c; }
+
+.progress-label a { color: inherit; }
+
+.progress-rate { font-size: 1.8rem; font-weight: bold; line-height: 1.1; color: #1f2933; }
+
+.progress-rate small { font-size: 0.9rem; margin-left: 2px; }
+
+.progress-rate.complete { color: #11633a; }
+
+.progress-rate.empty-rate { color: #9aa5b1; }
+
+.progress-count { margin-left: auto; font-size: 0.8rem; color: #616e7c; }
+
+.progress-item .bar-fill { width: calc(var(--rate) * 100%); transition: width 1.6s ease-in-out; }
+
+/* 干支の動物：バーの上を、達成率の位置まで走る */
+.runner-track { position: relative; height: 46px; }
+
+.runner {
+  position: absolute;
+  bottom: -2px;
+  left: calc(var(--rate) * (100% - 58px));
+  width: 58px;
+  height: 46px;
+  transition: left 1.6s ease-in-out;
+}
+
+.zodiac { display: block; width: 100%; height: 100%; overflow: visible; animation: z-bob 0.45s ease-in-out infinite; }
+
+.z-leg, .z-tail, .z-ears, .z-slither { transform-box: fill-box; }
+
+.z-leg { transform-origin: 50% 0; }
+
+.z-leg-a { animation: z-step 0.45s ease-in-out infinite alternate; }
+
+.z-leg-b { animation: z-step 0.45s ease-in-out infinite alternate-reverse; }
+
+.z-tail { transform-origin: 100% 50%; animation: z-tail 0.45s ease-in-out infinite alternate; }
+
+.z-ears { transform-origin: 50% 100%; animation: z-tail 0.45s ease-in-out infinite alternate; }
+
+.z-slither { transform-origin: 100% 50%; animation: z-slither 0.45s ease-in-out infinite alternate; }
+
+.no-transition .runner, .no-transition .bar-fill { transition: none !important; }
+
+/* 0%・予定なし：スタート地点で休む。100%：ゴールで飛び跳ねて喜ぶ */
+.runner.resting .zodiac, .runner.resting .zodiac * { animation-play-state: paused; }
+
+.runner.resting .z-leg { animation: none; }
+
+.runner.goal:not(.moving) .zodiac { animation: z-jump 0.9s ease-in-out infinite; }
+
+@keyframes z-bob { 50% { transform: translateY(-2px); } }
+
+@keyframes z-step { from { transform: rotate(26deg); } to { transform: rotate(-26deg); } }
+
+@keyframes z-tail { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+
+@keyframes z-slither { from { transform: scaleX(1.04) scaleY(0.85); } to { transform: scaleX(0.96) scaleY(1.1); } }
+
+@keyframes z-jump { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+
+@media (max-width: 640px) {
+  .progress-list { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+
+/* 動きを減らす設定のPCでは、動かさずに位置だけで示す */
+@media (prefers-reduced-motion: reduce) {
+  .runner, .progress-item .bar-fill { transition: none; }
+  .zodiac, .zodiac * { animation: none !important; }
+}
+
+/* 週のタスク（カレンダー） */
+.container.wide { max-width: 1180px; }
+
+.week-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.week-summary { margin: 0; color: #616e7c; font-size: 0.9rem; }
+
+.week-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px 0 16px;
+}
+
+.week-nav a { text-decoration: none; }
+
+.week-range { font-weight: bold; padding: 0 8px; }
+
+.week-jump { display: flex; gap: 6px; margin: 0 0 0 auto; }
+
+.week-jump input {
+  padding: 3px 8px;
+  font-size: 0.85rem;
+  border: 1px solid #b8c4ce;
+  border-radius: 4px;
+}
+
+.week-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid #d9e0e6;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.week-day {
+  min-height: 180px;
+  padding: 8px;
+  border-right: 1px solid #eef1f4;
+  background: #ffffff;
+}
+
+.week-day:last-child { border-right: none; }
+
+.week-day.weekend { background: #fafbfc; }
+
+.week-day.today { background: #eff6ff; box-shadow: inset 0 3px 0 #2563eb; }
+
+.week-day-head {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+}
+
+.week-date { font-weight: bold; }
+
+.week-weekday { color: #616e7c; font-size: 0.8rem; }
+
+.week-day.weekend .week-weekday { color: #b42318; }
+
+.today-badge {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 0.7rem;
+  color: #ffffff;
+  background: #2563eb;
+  border-radius: 999px;
+  padding: 0 6px;
+}
+
+.week-todos { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+
+.week-todo {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  padding: 6px;
+  border: 1px solid #e4e7eb;
+  border-radius: 4px;
+  background: #ffffff;
+  font-size: 0.85rem;
+}
+
+.week-todo form { margin: 0; }
+
+.week-todo-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.week-todo-title { color: #1f2933; text-decoration: none; word-break: break-all; }
+
+.week-todo-title:hover { color: #2563eb; text-decoration: underline; }
+
+.week-todo .work-tag {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.week-todo.overdue { border-color: #f5c2bd; background: #fff5f4; }
+
+.week-todo.overdue .week-todo-title { color: #b42318; font-weight: bold; }
+
+.week-todo.done .week-todo-title { color: #9aa5b1; text-decoration: line-through; }
+
+.check.small { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; }
+
+.week-empty { margin: 0; color: #9aa5b1; font-size: 0.8rem; }
+
+.week-note { margin: 10px 0 0; font-size: 0.8rem; color: #616e7c; }
+
+.overdue-list { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+
+.week-todo-title { word-break: normal; overflow-wrap: anywhere; }
+
+/* 7列が狭くなる幅（1列がおよそ130px未満）では、曜日を縦に並べ、
+   左に日付、右にその日のタスクを表示する */
+@media (max-width: 1000px) {
+  .week-grid { grid-template-columns: minmax(0, 1fr); }
+  .week-day {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 8px;
+    border-right: none;
+    border-bottom: 1px solid #eef1f4;
+  }
+  .week-day:last-child { border-bottom: none; }
+  .week-day.today { box-shadow: inset 3px 0 0 #2563eb; }
+  .week-day-head { margin-bottom: 0; flex-wrap: wrap; }
+  .today-badge { margin-left: 4px; }
+  .week-todos { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .week-day { grid-template-columns: minmax(0, 1fr); }
+  .week-jump { margin-left: 0; }
+}
+
+/* 仕事の提案カード */
+.idea-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+
+.idea-card {
+  border: 1px solid #c7d2fe;
+  background: #f8f9ff;
+  border-radius: 6px;
+  padding: 12px 14px;
+}
+
+.idea-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+.idea-title { font-weight: bold; }
+
+.idea-mechanism {
+  font-size: 0.75rem;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.idea-reason { margin: 4px 0 8px 26px; font-size: 0.85rem; color: #3e4c59; }
+
+.idea-actions { display: flex; gap: 8px; margin-left: 26px; }
+
+.idea-actions form { margin: 0; }
+
+.section-gap { margin-top: 28px; }
+
+/* 提案 */
+.suggest-card { border-color: #c7d2fe; background: #f8f9ff; }
+
+.suggest-reason { margin: -4px 0 8px; font-size: 0.85rem; color: #616e7c; }
+
+.suggest-list { list-style: none; margin: 0; padding: 0; }
+
+.suggest-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 0;
+}
+
+.suggest-item form { margin: 0; }
+
+.suggest-title { flex: 1; }
+
+.suggest-type { font-size: 0.8rem; color: #616e7c; }
+
+.small-button {
+  padding: 4px 12px;
+  font-size: 0.85rem;
+  color: #ffffff;
+  background: #2563eb;
+  border: 1px solid #2563eb;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.small-button:hover { background: #1d4ed8; }
+
+.small-button.ghost { color: #616e7c; background: #ffffff; border-color: #b8c4ce; }
+
+.small-button.ghost:hover { background: #f4f6f8; }
+
+.work-tag {
+  font-size: 0.75rem;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+/* TODO一覧 */
+.todo-list { list-style: none; margin: 0; padding: 0; }
+
+/* 未完了 TODO の期限ごとのまとまり（クリックで開閉） */
+.todo-group { border-top: 1px solid #eef1f4; }
+
+.todo-group:first-of-type { border-top: none; }
+
+.todo-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 2px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: bold;
+  color: #323f4b;
+  user-select: none;
+}
+
+.todo-group > summary::-webkit-details-marker { display: none; }
+
+.todo-group > summary::before {
+  content: "▶";
+  font-size: 0.7rem;
+  color: #7b8794;
+  transition: transform 0.15s;
+}
+
+.todo-group[open] > summary::before { transform: rotate(90deg); }
+
+.todo-group > summary:hover { color: #2563eb; }
+
+.todo-group > summary:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 4px; }
+
+.group-count {
+  font-size: 0.8rem;
+  font-weight: normal;
+  color: #616e7c;
+  background: #f1f4f8;
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.group-overdue > summary { color: #b42318; }
+
+.group-overdue .group-count { background: #fde8e7; color: #b42318; }
+
+.todo-group > .todo-list { margin-bottom: 8px; }
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eef1f4;
+}
+
+.todo-item:last-child { border-bottom: none; }
+.todo-item form { margin: 0; }
+
+.check {
+  width: 22px;
+  height: 22px;
+  border: 2px solid #9aa5b1;
+  border-radius: 50%;
+  background: #ffffff;
+  cursor: pointer;
+  padding: 0;
+}
+
+.check:hover { border-color: #2563eb; }
+
+.check.checked {
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.todo-body { flex: 1; display: flex; flex-direction: column; }
+
+.todo-title { word-break: break-all; }
+
+.todo-due { font-size: 0.8rem; color: #616e7c; }
+
+.todo-item.overdue .todo-due { color: #b42318; font-weight: bold; }
+
+.todo-item.done .todo-title { color: #9aa5b1; text-decoration: line-through; }
+
+.todo-actions {
+  display: flex;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+
+.todo-actions a { color: #2563eb; }
+
+.link-button.danger { color: #b42318; }
+
+.empty { color: #616e7c; margin: 0; }
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: 0.8rem;
+  background: #eef2ff;
+  color: #3730a3;
+  border-radius: 999px;
+}
+
+/* プロフィール */
+.profile-link { color: #323f4b; text-decoration: none; border-bottom: 2px solid transparent; padding-bottom: 2px; }
+
+.profile-link:hover, .profile-link.current { color: #2563eb; border-bottom-color: #2563eb; }
+
+.profile-id { font-size: 0.85rem; color: #616e7c; margin: -4px 0 16px; }
+
+fieldset.field { border: none; padding: 0; margin: 0 0 20px; }
+
+fieldset.field legend { font-weight: bold; font-size: 0.9rem; margin-bottom: 4px; padding: 0; }
+
+.field-help { font-size: 0.82rem; color: #616e7c; margin: 0 0 8px; }
+
+.interest-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px 12px;
+}
+
+.interest-list li { display: flex; align-items: center; gap: 6px; }
+
+.interest-list input, .checkbox-label input { width: 16px; height: 16px; margin: 0; }
+
+.checkbox-label { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+
+.password-form { max-width: 360px; }
+
+/* 管理者画面 */
+.admin-overview {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px;
+}
+
+.admin-overview li { display: flex; flex-direction: column; gap: 2px; }
+
+.ov-label { font-size: 0.85rem; color: #616e7c; }
+
+.ov-value { font-size: 1.6rem; font-weight: bold; color: #1f2933; }
+
+.ov-value small { font-size: 0.85rem; margin-left: 2px; }
+
+.ov-sub { font-size: 0.8rem; color: #616e7c; }
+
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+
+.admin-table th, .admin-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eef1f4; }
+
+.admin-table th { font-size: 0.8rem; color: #616e7c; background: #f8fafc; white-space: nowrap; }
+
+.admin-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.rate-cell { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+
+.bar.small { width: 90px; height: 6px; }
+
+.locked { color: #b42318; font-weight: bold; }
+
+@media (max-width: 760px) {
+  .admin-table { display: block; overflow-x: auto; white-space: nowrap; }
+}
+
+/* 仮パスワード */
+.pending-change { color: #9a5b00; font-weight: bold; }
+
+.admin-table form { margin: 0; }
+
+.temp-password {
+  margin: 16px 0;
+  text-align: center;
+}
+
+.temp-password code {
+  display: inline-block;
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+  padding: 12px 20px;
+  background: #f1f4f8;
+  border: 1px dashed #9aa5b1;
+  border-radius: 8px;
+  user-select: all;
+}
+
+.temp-password-notes { font-size: 0.88rem; color: #3e4c59; padding-left: 20px; margin: 0 0 20px; }
+
+.temp-password-notes li { margin-bottom: 6px; }
+
+.notice-box { background: #fff7e6; border: 1px solid #f5c26b; color: #6b4300; padding: 10px 14px; border-radius: 6px; margin: 0 0 16px; font-size: 0.9rem; }
+
+/* 完了済み（開閉できる。最初は閉じている） */
+.done-section > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.done-section > summary::-webkit-details-marker { display: none; }
+
+.done-section > summary h2 { margin: 0; }
+
+.done-section > summary::before {
+  content: "▶";
+  font-size: 0.75rem;
+  color: #7b8794;
+  transition: transform 0.15s;
+}
+
+.done-section[open] > summary::before { transform: rotate(90deg); }
+
+.done-toggle-hint { margin-left: auto; font-size: 0.82rem; color: #2563eb; }
+
+.done-toggle-hint::after { content: "表示する"; }
+
+.done-section[open] .done-toggle-hint::after { content: "たたむ"; }
+
+.done-section > summary:hover h2 { color: #2563eb; }
+
+.done-section > summary:focus-visible { outline: 2px solid #2563eb; outline-offset: 4px; border-radius: 4px; }
+
+.done-section[open] > summary { margin-bottom: 8px; }

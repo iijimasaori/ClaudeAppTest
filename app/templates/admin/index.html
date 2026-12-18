@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}管理 | TODOアプリ{% endblock %}
+{% block container_class %} wide{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h1>管理</h1>
+  <ul class="admin-overview">
+    <li><span class="ov-label">ユーザー</span><span class="ov-value">{{ overview.users }}<small>人</small></span></li>
+    <li><span class="ov-label">TODO</span><span class="ov-value">{{ overview.todos }}<small>件</small></span></li>
+    <li>
+      <span class="ov-label">業務が「その他」</span>
+      <span class="ov-value">{{ overview.other }}<small>件</small></span>
+      {% if overview.other_rate is not none %}<span class="ov-sub">全体の {{ overview.other_rate }}%</span>{% endif %}
+    </li>
+    <li>
+      <span class="ov-label">業務を選び直したTODO</span>
+      <span class="ov-value">{{ overview.corrected }}<small>件</small></span>
+      {% if overview.corrected_rate is not none %}<span class="ov-sub">全体の {{ overview.corrected_rate }}%（推定が外れた目安）</span>{% endif %}
+    </li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>業務が「その他」になったTODO <span class="count">{{ other_title_kinds }}種類</span></h2>
+  <p class="field-help">
+    業務マップにない仕事の候補です。件数の多いものから、業務マップ（app/data/work_map.json）への追加を検討してください。
+    誰が登録したかは表示しません。
+  </p>
+  {% if other_titles %}
+    <table class="admin-table">
+      <thead><tr><th>タイトル</th><th class="num">件数</th><th class="num">人数</th><th>最後に登録された日</th></tr></thead>
+      <tbody>
+        {% for t in other_titles %}
+          <tr>
+            <td>{{ t.title }}</td>
+            <td class="num">{{ t.count }}</td>
+            <td class="num">{{ t.users }}</td>
+            <td>{{ t.latest|local_datetime }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if other_title_kinds > other_titles|length %}
+      <p class="field-help">件数の多い {{ other_titles|length }} 種類だけを表示しています。</p>
+    {% endif %}
+  {% else %}
+    <p class="empty">「その他」のTODOはありません。</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>提案への反応</h2>
+  <p class="field-help">
+    「追加」は［やってみる／＋追加］、「不要」は［興味なし／×不要］が押された数です。
+    「未回答」は表示されたまま、どちらも押されていない提案です。
+  </p>
+  {% if stats %}
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>提案</th><th>種類</th><th class="num">表示</th>
+          <th class="num">追加</th><th class="num">不要</th><th class="num">未回答</th>
+          <th>追加された割合</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in stats %}
+          <tr>
+            <td>{{ s.kind }}</td>
+            <td>{{ s.mechanism }}</td>
+            <td class="num">{{ s.total }}</td>
+            <td class="num">{{ s.added }}</td>
+            <td class="num">{{ s.dismissed }}</td>
+            <td class="num">{{ s.shown }}</td>
+            <td>
+              <span class="rate-cell">
+                <span class="bar small" role="img" aria-label="{{ s.added_rate }}%"><span class="bar-fill" style="width: {{ s.added_rate }}%"></span></span>
+                {{ s.added_rate }}%
+              </span>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty">まだ提案が表示されていません。</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>ユーザー <span class="count">{{ users|length }}人</span></h2>
+  <table class="admin-table">
+    <thead>
+      <tr><th>表示名</th><th>ユーザー名</th><th>権限</th><th>経験の公開</th><th class="num">TODO</th><th>登録日</th><th>状態</th><th>パスワード</th></tr>
+    </thead>
+    <tbody>
+      {% for row in users %}
+        {% set u = row.user %}
+        <tr>
+          <td>{{ u.display_name }}</td>
+          <td>{{ u.username }}</td>
+          <td>{{ "管理者" if u.is_admin else "一般" }}</td>
+          <td>{{ "公開" if u.share_experience else "非公開" }}</td>
+          <td class="num">{{ row.todos }}</td>
+          <td>{{ u.created_at|local_datetime }}</td>
+          <td>
+            {% if u.is_locked() %}<span class="locked">ロック中</span>
+            {% elif u.must_change_password %}<span class="pending-change">仮パスワード（未変更）</span>
+            {% else %}―{% endif %}
+          </td>
+          <td>
+            {% if u.id == current_user.id %}
+              <span class="field-help">プロフィールで変更</span>
+            {% else %}
+              <form method="post" action="{{ url_for('admin.reset_password', user_id=u.id) }}"
+                    class="js-confirm" data-message="{{ u.display_name }} さんの仮パスワードを発行しますか？&#10;今のパスワードは使えなくなります。">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="small-button ghost">仮パスワードを発行</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="field-help">
+    パスワードを忘れた人やロックされた人には［仮パスワードを発行］を押してください。
+    表示された仮パスワードを本人に伝えると、本人は次のログインで新しいパスワードを決めます。
+  </p>
+</section>
+
+<section class="card">
+  <h2>管理者の操作の記録 <span class="count">最新{{ actions|length }}件</span></h2>
+  {% if actions %}
+    <table class="admin-table">
+      <thead><tr><th>日時</th><th>管理者</th><th>操作</th><th>対象のユーザー</th></tr></thead>
+      <tbody>
+        {% for a in actions %}
+          <tr>
+            <td>{{ a.created_at|local_datetime }}</td>
+            <td>{{ a.admin.display_name }}</td>
+            <td>{{ a.label }}</td>
+            <td>{{ a.target_user.display_name }}（{{ a.target_user.username }}）</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty">まだ操作の記録はありません。</p>
+  {% endif %}
+</section>
+
+{% endblock %}

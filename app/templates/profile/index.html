@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_field.html" import render_field %}
+{% block title %}プロフィール | TODOアプリ{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h1>プロフィール</h1>
+  <p class="profile-id">ユーザー名（ログインID）：{{ current_user.username }}</p>
+  <form method="post" action="{{ url_for('profile.update') }}" novalidate>
+    {{ profile_form.hidden_tag() }}
+    {{ render_field(profile_form.display_name, autocomplete="nickname") }}
+
+    <fieldset class="field interest-field">
+      <legend>興味のある分野</legend>
+      <p class="field-help">選んだ分野の業務が「できる仕事を増やす」の提案で上に来ます。いくつでも選べます。</p>
+      {{ profile_form.interests(class="interest-list") }}
+      {% for error in profile_form.interests.errors %}
+        <p class="field-error">{{ error }}</p>
+      {% endfor %}
+    </fieldset>
+
+    <fieldset class="field share-field">
+      <legend>経験の公開</legend>
+      <label class="checkbox-label">
+        {{ profile_form.share_experience() }} {{ profile_form.share_experience.label.text }}
+      </label>
+      <p class="field-help">
+        公開すると、まだその業務を経験していないメンバーへの提案に
+        「〇〇さんが経験豊富です。教わってみては？」と表示名が出ることがあります。
+        TODOのタイトルや期限は公開されません。
+      </p>
+    </fieldset>
+
+    {{ profile_form.submit(class="button inline") }}
+  </form>
+</section>
+
+<section class="card">
+  <h2>パスワードの変更</h2>
+  <form method="post" action="{{ url_for('profile.change_password') }}" class="password-form" novalidate>
+    {{ password_form.hidden_tag() }}
+    {{ render_field(password_form.current_password, autocomplete="current-password") }}
+    {{ render_field(password_form.new_password, autocomplete="new-password") }}
+    {{ render_field(password_form.new_password_confirm, autocomplete="new-password") }}
+    {{ password_form.submit(class="button inline") }}
+  </form>
+</section>
+
+{% endblock %}

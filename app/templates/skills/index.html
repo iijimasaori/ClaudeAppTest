@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}できる仕事を増やす | TODOアプリ{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h1>できる仕事を増やす</h1>
+
+  <h2>こういう仕事もできるんじゃない？</h2>
+  {% if suggestions %}
+    <ul class="idea-list">
+      {% for s in suggestions %}
+        <li class="idea-card">
+          <div class="idea-head">
+            <span class="idea-icon" aria-hidden="true">💡</span>
+            <span class="idea-title">{{ s.title }}</span>
+            <span class="idea-mechanism">{{ s.mechanism }}</span>
+            {% if s.work_item %}<span class="work-level">{{ s.work_item.level }}</span>{% endif %}
+          </div>
+          <p class="idea-reason">根拠：{{ s.reason }}</p>
+          <div class="idea-actions">
+            <form method="post" action="{{ url_for('suggestions.add', suggestion_id=s.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="small-button">やってみる → TODOに追加</button>
+            </form>
+            <form method="post" action="{{ url_for('suggestions.dismiss', suggestion_id=s.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="small-button ghost">興味なし</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty">今は提案がありません。TODOを登録・完了すると、提案が増えていきます。</p>
+  {% endif %}
+
+  <h2 class="section-gap">あなたのスキル</h2>
+  {% if skill_map.is_empty %}
+    <p class="empty">業務に結びついたTODOを完了すると、ここにスキルが表示されます。</p>
+  {% else %}
+    <ul class="skill-list">
+      {% for s in skill_map.skills %}
+        <li class="skill-row">
+          <span class="skill-name">{{ s.name }}</span>
+          <span class="bar" aria-hidden="true"><span class="bar-fill" style="width: {{ s.bar * 10 }}%"></span></span>
+          <span class="skill-level level-{{ s.label }}">{{ s.label }}（{{ s.count }}回）</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</section>
+
+{% if not skill_map.is_empty %}
+<section class="card">
+  <h2>経験した業務</h2>
+  {% for f in skill_map.fields %}
+    <h3 class="field-name">{{ f.name }}</h3>
+    <ul class="skill-list">
+      {% for w in f.items %}
+        <li class="skill-row{% if not w.count %} untried{% endif %}">
+          <span class="skill-name">{{ w.item.name }}<span class="work-level">{{ w.item.level }}</span></span>
+          <span class="bar" aria-hidden="true"><span class="bar-fill" style="width: {{ [w.count, 10]|min * 10 }}%"></span></span>
+          <span class="skill-level">{% if w.count %}{{ w.count }}回{% else %}未経験{% endif %}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% endblock %}

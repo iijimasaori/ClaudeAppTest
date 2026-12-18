@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TODOアプリ{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('todos.index') }}">TODOアプリ</a>
+    {% if current_user.is_authenticated and current_user.must_change_password %}
+      {# 仮パスワードのあいだは、ほかの画面へのリンクを出さない #}
+      <div class="user-menu">
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="link-button">ログアウト</button>
+        </form>
+      </div>
+    {% elif current_user.is_authenticated %}
+      <nav class="main-nav">
+        <a href="{{ url_for('todos.index') }}"{% if request.endpoint == 'todos.index' %} class="current"{% endif %}>TODO</a>
+        <a href="{{ url_for('todos.week') }}"{% if request.endpoint == 'todos.week' %} class="current"{% endif %}>今週のタスク</a>
+        <a href="{{ url_for('skills.index') }}"{% if request.endpoint == 'skills.index' %} class="current"{% endif %}>できる仕事を増やす</a>
+        {% if current_user.is_admin %}
+          <a href="{{ url_for('admin.index') }}"{% if request.endpoint == 'admin.index' %} class="current"{% endif %}>管理</a>
+        {% endif %}
+      </nav>
+      <div class="user-menu">
+        <a class="profile-link{% if request.endpoint == 'profile.index' %} current{% endif %}" href="{{ url_for('profile.index') }}" title="プロフィール">{{ current_user.display_name }} さん</a>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="link-button">ログアウト</button>
+        </form>
+      </div>
+    {% endif %}
+  </header>
+
+  <main class="container{% block container_class %}{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <p class="flash flash-{{ category }}">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

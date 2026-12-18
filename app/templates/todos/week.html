@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}週のタスク | TODOアプリ{% endblock %}
+{% block container_class %} wide{% endblock %}
+
+{# TODO 1件分。完了ボタンを押すと、この週の表示に戻る #}
+{% macro todo_chip(todo, back, show_due=False) %}
+  {% set overdue = todo.is_overdue(today) %}
+  <li class="week-todo{% if todo.is_done %} done{% elif overdue %} overdue{% endif %}">
+    <form method="post" action="{{ url_for('todos.toggle', todo_id=todo.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ back }}">
+      <button type="submit" class="check small{% if todo.is_done %} checked{% endif %}"
+              title="{{ '未完了に戻す' if todo.is_done else '完了にする' }}"
+              aria-label="「{{ todo.title }}」を{{ '未完了に戻す' if todo.is_done else '完了にする' }}"></button>
+    </form>
+    <div class="week-todo-body">
+      <a class="week-todo-title" href="{{ url_for('todos.edit', todo_id=todo.id) }}">{{ todo.title }}</a>
+      <span class="work-tag">{{ todo.work_item.name if todo.work_item else "その他" }}</span>
+      {% if show_due and todo.due_date %}
+        <span class="todo-due">期限 {{ todo.due_date.strftime('%Y/%m/%d') }}</span>
+      {% endif %}
+    </div>
+  </li>
+{% endmacro %}
+
+{% block content %}
+{% set back = url_for('todos.week', date=start.isoformat()) %}
+
+<section class="card">
+  <div class="week-head">
+    <h1>{% if is_this_week %}今週のタスク{% else %}週のタスク{% endif %}</h1>
+    <p class="week-summary">予定 {{ total }}件（完了 {{ done }}件）</p>
+  </div>
+
+  <nav class="week-nav" aria-label="週の切り替え">
+    <a class="small-button ghost" href="{{ url_for('todos.week', date=prev_week.isoformat()) }}">‹ 前の週</a>
+    <span class="week-range">
+      {{ start.strftime('%Y/%m/%d') }}（月）〜 {{ end.strftime('%m/%d') }}（日）
+    </span>
+    <a class="small-button ghost" href="{{ url_for('todos.week', date=next_week.isoformat()) }}">次の週 ›</a>
+    {% if not is_this_week %}
+      <a class="small-button" href="{{ url_for('todos.week') }}">今週に戻る</a>
+    {% endif %}
+    <form method="get" action="{{ url_for('todos.week') }}" class="week-jump">
+      <label for="week-date" class="sr-only">表示する日付</label>
+      <input type="date" id="week-date" name="date" value="{{ start.isoformat() }}" required>
+      <button type="submit" class="small-button ghost">表示</button>
+    </form>
+  </nav>
+
+  <ol class="week-grid">
+    {% for day in calendar %}
+      <li class="week-day{% if day.date == today %} today{% endif %}{% if loop.index > 5 %} weekend{% endif %}">
+        <div class="week-day-head">
+          <span class="week-date">{{ day.date.month }}/{{ day.date.day }}</span>
+          <span class="week-weekday">（{{ day.weekday }}）</span>
+          {% if day.date == today %}<span class="today-badge">今日</span>{% endif %}
+        </div>
+        {% if day.todos %}
+          <ul class="week-todos">
+            {% for todo in day.todos %}{{ todo_chip(todo, back) }}{% endfor %}
+          </ul>
+        {% else %}
+          <p class="week-empty">予定なし</p>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+  <p class="week-note">期限を設定したTODOは期限の日に、期限のないTODOは完了した日に表示します。</p>
+</section>
+
+{% if overdue %}
+<section class="card">
+  <h2>先週までに期限が切れた未完了のTODO <span class="count">{{ overdue|length }}件</span></h2>
+  <ul class="week-todos overdue-list">
+    {% for todo in overdue %}
+      {{ todo_chip(todo, back, show_due=True) }}
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% endblock %}

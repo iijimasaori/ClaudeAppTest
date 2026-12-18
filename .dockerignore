@@ -1,0 +1,10 @@
+# Docker イメージに入れないもの
+.git
+.gitignore
+.env
+data/
+docs/
+__pycache__/
+*.pyc
+.venv/
+venv/

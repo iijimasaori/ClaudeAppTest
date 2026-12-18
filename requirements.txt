@@ -1,0 +1,7 @@
+Flask==3.1.*
+Flask-SQLAlchemy==3.1.*
+Flask-Login==0.6.*
+Flask-WTF==1.2.*
+gunicorn==23.*
+tzdata  # 日本時間（Asia/Tokyo）で日付を扱うためのタイムゾーン情報
+Janome==0.5.*  # 日本語を単語に分ける（TODO→業務の推定に使う。辞書つきで外部通信しない）

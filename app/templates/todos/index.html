@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% from "_work_item_select.html" import work_item_select %}
+{% from "_zodiac.html" import zodiac_svg %}
+{% block title %}TODO一覧 | TODOアプリ{% endblock %}
+{% block content %}
+
+<section class="card progress-card" aria-label="達成率">
+  <ul class="progress-list">
+    {% for p in progress %}
+      <li class="progress-item" data-progress-key="{{ current_user.id }}:{{ p.label }}" data-rate="{{ p.rate or 0 }}"
+          style="--rate: {{ (p.rate or 0) / 100 }}">
+        <div class="progress-head">
+          <span class="progress-label">
+            {% if p.links_to_week %}<a href="{{ url_for('todos.week') }}">{{ p.label }}</a>{% else %}{{ p.label }}{% endif %}の達成率
+          </span>
+          {% if p.rate is none %}
+            <span class="progress-rate empty-rate">―</span>
+            <span class="progress-count">予定なし</span>
+          {% else %}
+            <span class="progress-rate{% if p.rate == 100 %} complete{% endif %}">{{ p.rate }}<small>%</small></span>
+            <span class="progress-count">{{ p.done }} / {{ p.total }}件 完了</span>
+          {% endif %}
+        </div>
+        {# 動物は飾り。達成率が上がると、前の位置からここまで走る（app.js） #}
+        <div class="runner-track">
+          <span class="runner{% if not p.rate %} resting{% elif p.rate == 100 %} goal{% endif %}" title="{{ zodiac.label }}">{{ zodiac_svg(zodiac.key) }}</span>
+        </div>
+        <span class="bar" role="img" aria-label="{{ p.rate or 0 }}%"><span class="bar-fill"></span></span>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="card">
+  <h1>TODOを登録</h1>
+  <form method="post" action="{{ url_for('todos.create') }}" class="todo-form js-estimate"
+        data-estimate-url="{{ url_for('todos.estimate_work_item') }}" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="todo-form-title">
+      {{ form.title.label(text="タスク名") }}
+      {{ form.title(placeholder="例：請求書を作る", maxlength=200, autofocus=true, autocomplete="off") }}
+    </div>
+    <div class="todo-form-due">
+      {{ form.due_date.label }}
+      {{ form.due_date(type="date") }}
+    </div>
+    <div class="todo-form-work">
+      <label for="work_item">業務</label>
+      {{ work_item_select(work_item_groups) }}
+    </div>
+    <button type="submit" class="button inline">登録</button>
+    <p class="estimate-hint" aria-live="polite"></p>
+  </form>
+</section>
+
+{% if related %}
+<section class="card suggest-card">
+  <h2>こんなタスクもどうですか？</h2>
+  <p class="suggest-reason">{{ related[0].reason }}</p>
+  <ul class="suggest-list">
+    {% for s in related %}
+      <li class="suggest-item">
+        <span class="suggest-title">{{ s.title }}<span class="suggest-type">（{{ s.mechanism }}）</span></span>
+        <form method="post" action="{{ url_for('suggestions.add', suggestion_id=s.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="small-button">＋追加</button>
+        </form>
+        <form method="post" action="{{ url_for('suggestions.dismiss', suggestion_id=s.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="small-button ghost">×不要</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>未完了 <span class="count">{{ open_todos|length }}件</span></h2>
+  {% if open_todos %}
+    {% for group in open_groups %}
+    <details class="todo-group group-{{ group.key }}"{% if group.open %} open{% endif %}>
+      <summary>
+        <span class="group-label">{{ group.label }}</span>
+        <span class="group-count">{{ group.todos|length }}件</span>
+      </summary>
+    <ul class="todo-list">
+      {% for todo in group.todos %}
+        {% set overdue = todo.is_overdue(today) %}
+        <li class="todo-item{% if overdue %} overdue{% endif %}">
+          <form method="post" action="{{ url_for('todos.toggle', todo_id=todo.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="check" title="完了にする" aria-label="「{{ todo.title }}」を完了にする"></button>
+          </form>
+          <div class="todo-body">
+            <span class="todo-title">{{ todo.title }}</span>
+            <span class="todo-meta">
+              <span class="work-tag">{{ todo.work_item.name if todo.work_item else "その他" }}</span>
+              {% if todo.due_date %}
+                <span class="todo-due">
+                  期限 {{ todo.due_date.strftime('%Y/%m/%d') }}{% if overdue %}（期限切れ）{% elif todo.due_date == today %}（今日）{% endif %}
+                </span>
+              {% endif %}
+            </span>
+          </div>
+          <div class="todo-actions">
+            <a href="{{ url_for('todos.edit', todo_id=todo.id) }}">編集</a>
+            <form method="post" action="{{ url_for('todos.delete', todo_id=todo.id) }}"
+                  class="js-confirm-delete" data-title="{{ todo.title }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="link-button danger">削除</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+    </details>
+    {% endfor %}
+  {% else %}
+    <p class="empty">未完了のTODOはありません。</p>
+  {% endif %}
+</section>
+
+<section class="card done-card">
+  {% if done_todos %}
+  {# 最初は閉じておく。開いた・閉じた状態はブラウザに覚えておく（app.js の data-remember） #}
+  <details class="done-section" data-remember="done-list">
+    <summary>
+      <h2>完了済み <span class="count">{{ done_todos|length }}件</span></h2>
+      <span class="done-toggle-hint" aria-hidden="true"></span>
+    </summary>
+    <ul class="todo-list">
+      {% for todo in done_todos %}
+        <li class="todo-item done">
+          <form method="post" action="{{ url_for('todos.toggle', todo_id=todo.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="check checked" title="未完了に戻す" aria-label="「{{ todo.title }}」を未完了に戻す"></button>
+          </form>
+          <div class="todo-body">
+            <span class="todo-title">{{ todo.title }}</span>
+            <span class="todo-meta">
+              <span class="work-tag">{{ todo.work_item.name if todo.work_item else "その他" }}</span>
+              <span class="todo-due">完了 {{ todo.completed_at|local_datetime }}</span>
+            </span>
+          </div>
+          <div class="todo-actions">
+            <form method="post" action="{{ url_for('todos.delete', todo_id=todo.id) }}"
+                  class="js-confirm-delete" data-title="{{ todo.title }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="link-button danger">削除</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% else %}
+    <h2>完了済み <span class="count">0件</span></h2>
+    <p class="empty">完了したTODOはまだありません。</p>
+  {% endif %}
+</section>
+
+{% endblock %}

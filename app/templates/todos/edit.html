@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_field.html" import render_field %}
+{% from "_work_item_select.html" import work_item_select %}
+{% block title %}TODOの編集 | TODOアプリ{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>TODOの編集</h1>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ render_field(form.title, maxlength=200) }}
+    {{ render_field(form.due_date, type="date") }}
+    <div class="field">
+      <label for="work_item">業務</label>
+      {{ work_item_select(work_item_groups, selected=selected, with_auto=False) }}
+    </div>
+    {{ form.submit(class="button") }}
+  </form>
+  <p class="sub-link"><a href="{{ url_for('todos.index') }}">一覧に戻る</a></p>
+</section>
+{% endblock %}

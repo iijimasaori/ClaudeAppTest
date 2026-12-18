@@ -1,0 +1,18 @@
+# DB ファイル（利用者のデータ）。先頭の / で「一番上の data/ だけ」を指す
+# （app/data/ の業務マップは Git で管理する）
+/data/
+
+# 秘密情報
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# エディタ・OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

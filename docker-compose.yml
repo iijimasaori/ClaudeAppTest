@@ -1,0 +1,13 @@
+name: todo-app # コンテナ名などの接頭辞（フォルダ名に左右されないよう固定する）
+
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false # .env がなくても起動できるようにする（本番では必ず用意する）
+    volumes:
+      - ./data:/app/data # SQLite の DB ファイルの保存先。コンテナを作り直しても残る
+    restart: unless-stopped
